@@ -10,6 +10,10 @@ Max is based on Calivi v0.6.5 and adds its own interface, conversation managemen
 
 ![Max desktop web interface](docs/images/max-screenshot.png)
 
+## Important nore regarding model compatibility
+
+While Max supports any model / inference backend with an openai endpoint, SSD-backed saving using Buun explicitly does not not support Qwen4. Using Qwen4 / Buun with persistence enabled will result in a broken session. This is being investigated and alternate backends are being considered.
+
 ## Reference architecture
 
 - **Inference:** Buun (`b9637-3589-gd2407c33f`, commit `d2407c33f9595d1badccfd9a82a33c4c5ceda490`) serving Qwen3.6-35B-A3B APEX through an OpenAI-compatible endpoint. The inference server and model weights are managed separately from Max.
@@ -184,12 +188,6 @@ For an active persistence-enabled chat, the floppy-disk **Save context** button 
 Changing the selected **model name**, effective system prompt, or available tools can invalidate the saved context. Max warns with **Continue / Fork / Cancel**: Continue keeps the conversation but rebuilds with the new configuration and replaces the prior checkpoint; Fork creates an independent conversation with its own checkpoint lifecycle while retaining the original; Cancel leaves the existing conversation unchanged. These are user choices, not forced forks. Forks rebuild or reuse context through normal inference; Max does not copy the parent's SSD checkpoint as a special fork operation. Editing or deleting user/assistant messages invalidates affected checkpoint state and uses normal message regeneration rather than a separate prefill system.
 
 In `disabled` mode, normal chat remains available without SSD coordination or configuration-change warnings. Changes made in this mode must not later restore an outdated checkpoint when persistence is re-enabled.
-
-### Known issue: intermittent CUDA failures when switching models
-
-**Status: Under investigation (31 October 2026).** Repeatedly switching between model aliases using Buun's single-model router (`--models-max 1`) can intermittently crash the inference child process. Observed failures include CUDA illegal-memory-access errors and `cublasCreate_v2` resource-allocation failures. The problem has reproduced with Max SSD persistence both enabled and disabled; its cause has **not** been established. Single-model operation with SSD persistence has been stable in extended use, and model switching worked previously before the current persistence integration.
-
-**Recommended workaround:** For reliability, use one model rather than repeatedly switching models. Switching is not intentionally disabled, but a switch may lead to an inference failure. This warning does not change the existing Continue / Fork / Cancel behaviour for checkpoint-incompatible configuration changes, nor does it bypass genuine checkpoint-save or slot-recovery errors. No confirmed fix or resolution date is available.
 
 ### Caveats and warnings
 
