@@ -10,7 +10,7 @@ Max is based on Calivi v0.6.5 and adds its own interface, conversation managemen
 
 ![Max desktop web interface](docs/images/max-screenshot.png)
 
-## Important nore regarding model compatibility
+## Important note regarding model compatibility
 
 While Max supports any model / inference backend with an openai endpoint, SSD-backed saving using Buun explicitly does not not support Qwen4. Using Qwen4 / Buun with persistence enabled will result in a broken session. This is being investigated and alternate backends are being considered.
 
